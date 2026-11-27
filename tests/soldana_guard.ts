@@ -289,19 +289,18 @@ describe("soldana_guard", () => {
     });
 
     it("rapid withdrawals trip the circuit breaker", async () => {
-      // 3 withdrawals already used in this slot budget; hammer the vault
-      // with more in the same slot window until the breaker trips.
+      // NOTE: the tripping call returns Ok, not an error. Returning an
+      // error would roll the freeze back (failed transactions revert all
+      // state changes), so the trip is observed from the frozen vault
+      // state and the program log, not from a revert.
       let tripped = false;
       for (let i = 0; i < 6 && !tripped; i++) {
-        try {
-          await program.methods
-            .withdraw(new anchor.BN(0.01 * LAMPORTS_PER_SOL))
-            .accounts({ vault: vaultPda, authority: wallet.publicKey })
-            .rpc();
-        } catch (e: any) {
-          if (e.toString().includes("CircuitBreakerTriggered")) tripped = true;
-          else throw e;
-        }
+        await program.methods
+          .withdraw(new anchor.BN(0.01 * LAMPORTS_PER_SOL))
+          .accounts({ vault: vaultPda, authority: wallet.publicKey })
+          .rpc();
+        const vault = await program.account.vault.fetch(vaultPda);
+        if (vault.frozen) tripped = true;
       }
       assert.equal(tripped, true, "breaker should trip on rapid withdrawals");
       const vault = await program.account.vault.fetch(vaultPda);

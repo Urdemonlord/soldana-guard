@@ -37,6 +37,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::{
     instruction::{AccountMeta, Instruction},
     program::invoke,
+    system_instruction,
 };
 use anchor_spl::token::{TokenAccount, Token};
 
@@ -253,12 +254,20 @@ pub mod soldana_guard {
     }
 
     /// Deposit SOL into the vault. Anyone may deposit.
+    ///
+    /// NOTE (fixed 2026-11-27): the first version moved lamports by
+    /// writing the account balances directly. The runtime rejects that
+    /// for the depositor, which the program does not own
+    /// ("instruction spent from the balance of an account it does not
+    /// own"). A deposit must go through a SystemProgram transfer CPI.
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
         require!(amount > 0, GuardError::InvalidAmount);
         let vault_info = ctx.accounts.vault.to_account_info();
         let from = ctx.accounts.depositor.to_account_info();
-        **vault_info.try_borrow_mut_lamports()? += amount;
-        **from.try_borrow_mut_lamports()? -= amount;
+        invoke(
+            &system_instruction::transfer(&from.key(), &vault_info.key(), amount),
+            &[from.clone(), vault_info.clone()],
+        )?;
         ctx.accounts.vault.total_deposited = ctx
             .accounts
             .vault
@@ -270,9 +279,15 @@ pub mod soldana_guard {
 
     /// Withdraw SOL from the vault. Authority only, rate-limited per
     /// slot. When withdrawals in the current slot exceed the limit, the
-    /// circuit breaker trips: the vault freezes for FREEZE_SLOTS and
-    /// this call fails with CircuitBreakerTriggered. A frozen vault
-    /// rejects every withdrawal with VaultFrozen until `unfreeze`.
+    /// circuit breaker trips: the vault freezes for FREEZE_SLOTS.
+    ///
+    /// NOTE (fixed 2026-11-27): the first version returned
+    /// Err(CircuitBreakerTriggered) after setting frozen = true. A failed
+    /// transaction rolls back ALL of its state changes, so the freeze
+    /// never persisted and the next withdrawal succeeded. The tripping
+    /// call now returns Ok (no lamports move, the withdrawal is refused)
+    /// and logs the trip; clients detect it from this log line and from
+    /// the frozen vault state. Later withdrawals fail with VaultFrozen.
     pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
         require!(amount > 0, GuardError::InvalidAmount);
         let vault = &mut ctx.accounts.vault;
@@ -297,7 +312,13 @@ pub mod soldana_guard {
         if vault.withdrawals_this_slot > vault.max_withdrawals_per_slot {
             vault.frozen = true;
             vault.frozen_until_slot = clock.slot.saturating_add(FREEZE_SLOTS);
-            return Err(GuardError::CircuitBreakerTriggered.into());
+            // Return Ok, not Err: a failed transaction would roll the
+            // freeze back. No lamports move on this call.
+            msg!(
+                "Circuit breaker tripped: too many withdrawals in one slot; vault frozen until slot {}",
+                vault.frozen_until_slot
+            );
+            return Ok(());
         }
 
         let vault_info = vault.to_account_info();

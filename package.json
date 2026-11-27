@@ -1,0 +1,14 @@
+{
+  "name": "soldana-guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SolDana Guard: opt-in on-chain transaction guard (Dev3pack Hackathon 2026)",
+  "scripts": {
+    "e2e": "node scripts/e2e-devnet.mjs"
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.98.0"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "network": "devnet",
+  "payer": "4RGM495wqyN9eVey7573LrRY237yv2UiWSBQgy8oJ7Mx",
+  "guardProgram": "5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S",
+  "mockDexProgram": "G2UsVQWBhPXbR8T8n6QqbWeCuySR8vGA7UM7T2yd7R7D",
+  "scenarios": {
+    "scenario1_durable_nonce": {
+      "status": "PASS",
+      "mechanism": "client-side assertNoDurableNonce threw DurableNonceBlocked before signing",
+      "signature": null,
+      "note": "No transaction was sent, by design: there is no on-chain DurableNonceBlocked revert.",
+      "policyPda": "2HzyW6viJk12Ggc4TBBunQuT9aeArEDZpEeHnAcH5Sg1",
+      "allowDurableNonce": false
+    },
+    "scenario2_sandwich_swap": {
+      "status": "SKIP",
+      "note": "mock_dex is not deployed on devnet yet, guarded_swap cannot run"
+    },
+    "scenario3_circuit_breaker": {
+      "status": "FAIL",
+      "depositSig": "5gnJvQ2hFB9FWWR8CLWaRJ9RWt2zdTtBQa2wy8eocsJikVwKmWimFmzjGUUB9UzzZFSTmHESVoymL8pRuN36rvYK",
+      "depositNote": "Vault funded with a plain SystemProgram transfer, NOT the deposit instruction: the DEPLOYED build debits the depositor lamports directly and the runtime rejects it (instruction spent from the balance of an account it does not own). Fixed in source: deposit now uses a SystemProgram transfer CPI (new build sha256 cbc664dc..., not yet deployed, needs SOL for the upgrade buffer).",
+      "trippedSig": "7mbXn4SLfstDJXGnvTTPWJimQKMkj61W3KdrNwHWGL3hkobuCeTyLNHaYyKDuvGmzo4oM57i8nU7Kus7SdE2BDt",
+      "trippedLogsTail": [
+        "Program log: Instruction: Withdraw",
+        "Program log: AnchorError occurred. Error Code: CircuitBreakerTriggered. Error Number: 6005. Error Message: Circuit breaker terpicu: penarikan terlalu cepat..",
+        "Program 5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S consumed 5826 of 200000 compute units",
+        "Program 5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S failed: custom program error: 0x1775"
+      ],
+      "vaultFrozen": false,
+      "frozenUntilSlot": "0",
+      "withdrawWhileFrozenSig": "3HmiPhApLQrbkHhfY9tLebj6gkrWUCzThhLNPFZ3RVc3jiKceKCn4E686gTnfrCQ9Trp7odFa7FfhEdegFcUukwM",
+      "withdrawWhileFrozenError": "null",
+      "note": "The DEPLOYED build cannot freeze the vault: the tripping withdraw returns Err(CircuitBreakerTriggered), which rolls the freeze back, so the next withdrawal succeeds. Fixed in source (tripping call returns Ok and logs the trip), new build sha256 cbc664dc..., redeploy pending SOL for the upgrade buffer."
+    }
+  },
+  "setup": {
+    "policyPda": "2HzyW6viJk12Ggc4TBBunQuT9aeArEDZpEeHnAcH5Sg1",
+    "vaultPda": "DLnBAnQ9JMdLbfwBWEf1BHHmA9kQLJ5c2pwU6npS4Yyo",
+    "dexPda": "HGGQQyXbGMT8R5Eqauu2Xf1xPRRwdndKNyGhEaFMVYZq",
+    "policy": {
+      "maxSpendLamports": "500000000",
+      "maxSlippageBps": 500,
+      "allowDurableNonce": false,
+      "allowedCount": 3
+    }
+  },
+  "finishedAt": "2026-11-27T15:45:51.087Z"
+}

@@ -46,7 +46,7 @@ Demo pakai `mock_dex`, program kecil dengan rate yang bisa digeser otoritasnya. 
 
 ### Vault + circuit breaker
 
-Vault PDA seeds `["vault", authority]`, menyimpan SOL. `withdraw` menghitung penarikan per slot; kalau melebihi `max_withdrawals_per_slot`, vault membeku selama 150 slot (~60 detik) dan call gagal dengan `CircuitBreakerTriggered`. `unfreeze` cuma bisa dipanggil authority setelah masa beku lewat.
+Vault PDA seeds `["vault", authority]`, menyimpan SOL. `withdraw` menghitung penarikan per slot; kalau melebihi `max_withdrawals_per_slot`, vault membeku selama 150 slot (~60 detik). `deposit` memakai transfer CPI SystemProgram (bukan tulis saldo langsung, yang ditolak runtime karena akun depositor bukan milik program). `withdraw` yang memicu breaker mengembalikan Ok tanpa memindah dana dan mencatat trip di log, BUKAN error: transaksi yang gagal me-rollback semua perubahan state, jadi error di situ akan membatalkan pembekuannya sendiri. `unfreeze` cuma bisa dipanggil authority setelah masa beku lewat.
 
 Ini vault demo milik program. Mekanismenya nyata, tapi ini bukan perlindungan buat protokol pihak ketiga. Protokol luar cuma kejaga kalau mereka opt-in dan mendelegasikan otoritas ke Guard, dan tidak ada yang begitu sekarang.
 
