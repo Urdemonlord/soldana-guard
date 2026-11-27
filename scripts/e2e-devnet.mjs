@@ -96,9 +96,17 @@ async function sendTx(ixs, signers = [payer], label = "tx") {
   tx.feePayer = payer.publicKey;
   tx.recentBlockhash = (await connection.getLatestBlockhash("confirmed")).blockhash;
   tx.sign(...signers);
-  const sig = await connection.sendRawTransaction(tx.serialize(), {
-    skipPreflight: false,
-  });
+  let sig;
+  try {
+    sig = await connection.sendRawTransaction(tx.serialize(), {
+      skipPreflight: false,
+    });
+  } catch (e) {
+    // Preflight simulation failed: the tx was never sent. Return the
+    // simulation error + logs so callers that EXPECT a revert (sandwich
+    // swap, frozen vault) can record it instead of crashing.
+    return { sig: '', err: e.message ?? String(e), logs: e.transactionLogs ?? [] };
+  }
   let status = null;
   for (let i = 0; i < 60; i++) {
     const res = await connection.getSignatureStatuses([sig]);

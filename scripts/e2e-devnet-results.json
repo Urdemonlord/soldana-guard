@@ -13,25 +13,35 @@
       "allowDurableNonce": false
     },
     "scenario2_sandwich_swap": {
-      "status": "SKIP",
-      "note": "mock_dex is not deployed on devnet yet, guarded_swap cannot run"
+      "status": "PASS",
+      "fairSwapSig": "4LQnGFyzkPUaTXAQoZtiH7e8ShjuLFbGdMpkbuqeUZ8RS9FpTy8ytWX23FQQJLe5Vy2zTHJMLuy35p3wRNiwB4pX",
+      "fairSwapReceivedB": "100000",
+      "rateHalvedSig": "QpPmsA1poY8zi4Y2rYccnguvf66Y2FP5UFF5StudR4YTRpQJKhxCWJa3gDzYiNiRTKtTsfYvcrXCaJExSNbFcuY",
+      "blockedSwapSig": "",
+      "blockedError": "SlippageExceeded",
+      "tokenSetupSig": "4hSwLqwsVcsv3fochwbvxd4PTCXQwSwtXLVXcE859yB24zmoHPKpaGqahU91SLw6WXFbSZXq7A96tyKsmFptuCFg",
+      "mintA": "3VJki18DBrVeSFuQRrBe97zZAYt1nVhQRK9RmLjW52pa",
+      "mintB": "Go27ivcBHqqM41v7Ybic4khFeWjDP2vmMZoZHFqZr3eG",
+      "note": "Rate 10000 -> 5000 before the user swap; guarded_swap reverted, user funds stayed in place."
     },
     "scenario3_circuit_breaker": {
-      "status": "FAIL",
-      "depositSig": "5gnJvQ2hFB9FWWR8CLWaRJ9RWt2zdTtBQa2wy8eocsJikVwKmWimFmzjGUUB9UzzZFSTmHESVoymL8pRuN36rvYK",
-      "depositNote": "Vault funded with a plain SystemProgram transfer, NOT the deposit instruction: the DEPLOYED build debits the depositor lamports directly and the runtime rejects it (instruction spent from the balance of an account it does not own). Fixed in source: deposit now uses a SystemProgram transfer CPI (new build sha256 cbc664dc..., not yet deployed, needs SOL for the upgrade buffer).",
-      "trippedSig": "7mbXn4SLfstDJXGnvTTPWJimQKMkj61W3KdrNwHWGL3hkobuCeTyLNHaYyKDuvGmzo4oM57i8nU7Kus7SdE2BDt",
+      "status": "PASS",
+      "depositSig": "2hCShXiB9KSYZ8N19tedA2PK3og3CGsfFwysXsQ1qZ74LetivPbwgbf2ZPpMmUKQx5ujzGooNdKBMw9GDU13c8tb",
+      "depositNote": "The E2E script funds the vault with a plain SystemProgram transfer (legacy workaround from the first run). The on-chain deposit instruction itself was verified live separately after the E2E run: deposit ix 0.01 SOL finalized, vault totalDeposited 0 -> 10000000.",
+      "trippedSig": "3rDZk1KKkZSF8mbFGBmLFkMYRyjczbZX8g4ovP4BPKavejxxttbo54P6v9RhKFhhs7UYTVmNWRVtYpsvwGy6GdM5",
       "trippedLogsTail": [
         "Program log: Instruction: Withdraw",
-        "Program log: AnchorError occurred. Error Code: CircuitBreakerTriggered. Error Number: 6005. Error Message: Circuit breaker terpicu: penarikan terlalu cepat..",
-        "Program 5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S consumed 5826 of 200000 compute units",
-        "Program 5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S failed: custom program error: 0x1775"
+        "Program log: Circuit breaker tripped: too many withdrawals in one slot; vault frozen until slot 526957352",
+        "Program 5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S consumed 5421 of 200000 compute units",
+        "Program 5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S success"
       ],
-      "vaultFrozen": false,
-      "frozenUntilSlot": "0",
-      "withdrawWhileFrozenSig": "3HmiPhApLQrbkHhfY9tLebj6gkrWUCzThhLNPFZ3RVc3jiKceKCn4E686gTnfrCQ9Trp7odFa7FfhEdegFcUukwM",
-      "withdrawWhileFrozenError": "null",
-      "note": "The DEPLOYED build cannot freeze the vault: the tripping withdraw returns Err(CircuitBreakerTriggered), which rolls the freeze back, so the next withdrawal succeeds. Fixed in source (tripping call returns Ok and logs the trip), new build sha256 cbc664dc..., redeploy pending SOL for the upgrade buffer."
+      "vaultFrozen": true,
+      "frozenUntilSlot": "526957352",
+      "withdrawWhileFrozenSig": "",
+      "withdrawWhileFrozenError": "VaultFrozen",
+      "note": "Rapid withdrawals froze the vault; a further withdrawal was rejected with VaultFrozen.",
+      "depositInstructionSig": "2PRbZhLURvnxx9DQzhaH7God2jLAW1gV2xfVfnBQmpViyEPvDfp1LJieUkjeNpbf3WLfLLBDbQ3hFCuf6RGzxsc5",
+      "depositInstructionVerified": "deposit ix (CPI transfer) 0.01 SOL, finalized; vault lamports +10000000, totalDeposited 0 -> 10000000"
     }
   },
   "setup": {
@@ -45,5 +55,5 @@
       "allowedCount": 3
     }
   },
-  "finishedAt": "2026-11-27T15:45:51.087Z"
+  "finishedAt": "2026-11-27T18:26:32.188Z"
 }
