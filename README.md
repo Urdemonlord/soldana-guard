@@ -6,6 +6,14 @@ Opt-in on-chain transaction guard buat pengguna Solana. Dibangun buat Dev3pack G
 
 Explorer (setelah deploy): https://explorer.solana.com/address/5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S?cluster=devnet
 
+## Demo
+
+Coba langsung di browser (devnet, Phantom atau dompet demo): https://urdemonslord.github.io/soldana-guard/demo/
+
+Video demo (1:29, Bahasa Indonesia): [video/soldana-guard-demo.mp4](video/soldana-guard-demo.mp4)
+
+Tiga skenario live: serangan durable nonce diblokir client-side, sandwich swap revert `SlippageExceeded`, vault drain memicu circuit breaker (`VaultFrozen`).
+
 ## Masalahnya
 
 Dua insiden terbesar Solana 2026 punya akar yang sama: transaksi yang ditandatangani user dipakai di luar yang dia kira.
@@ -63,6 +71,10 @@ programs/mock_dex/src/lib.rs       fixture demo saja, bukan bagian submission
 tests/soldana_guard.ts             test Anchor (policy, execute, swap, vault breaker)
 client/guard.js                    client ESM: PDA, decode policy, durable-nonce gate, simulasi
 DESIGN.md                          arsitektur + koreksi kejujuran
+demo/                              demo interaktif statis (GitHub Pages)
+video/soldana-guard-demo.mp4       video demo 1:29
+video/soldana-guard-demo-screenshot.png  screenshot demo
+assets/soldana-guard-project-image.png  project image buat form submission
 ```
 
 ## Lisensi
