@@ -53,7 +53,12 @@ Aturan hackathon mengizinkan pre-build asal transparan. Pembagiannya:
 - Kerangka proyek Anchor, `lib.rs` program `soldana_guard` + `mock_dex` (fixture demo), test Anchor, client `guard.js`, dokumen DESIGN.md dan README ini.
 
 **Dibangun selama hackathon (27-29 November 2026):**
-- Deploy program ke devnet, E2E script di devnet, frontend demo, video demo, submission.
+- Deploy ke devnet, 28 November 2026: guard `5XeayPhkQW1QyG2siahkV6zhYArxsx2uEhxJu5vjEy3S` di slot 526956652 (upgrade ke build fix `cbc664dc`, tx `3PMmDLQf9pB3A3ngrRKM6XZMHYLajcpN9wACTb1Ah3tUiFdBpEGszwCSvN4Y9GhTxcwuhrzD4PnJsCAEmxpB3n8K`); mock DEX `G2UsVQWBhPXbR8T8n6QqbWeCuySR8vGA7UM7T2yd7R7D` di slot 526955446 (fixture demo).
+- E2E di devnet 3/3 PASS (`scripts/e2e-devnet-results.json`): durable nonce diblokir client-side; sandwich revert `SlippageExceeded` (fair swap `4LQnGFyzkPUaTXAQoZtiH7e8ShjuLFbGdMpkbuqeUZ8RS9FpTy8ytWX23FQQJLe5Vy2zTHJMLuy35p3wRNiwB4pX`, rate digeser `QpPmsA1poY8zi4Y2rYccnguvf66Y2FP5UFF5StudR4YTRpQJKhxCWJa3gDzYiNiRTKtTsfYvcrXCaJExSNbFcuY`); circuit breaker `VaultFrozen` sampai slot 526957352 (trip `3rDZk1KKkZSF8mbFGBmLFkMYRyjczbZX8g4ovP4BPKavejxxttbo54P6v9RhKFhhs7UYTVmNWRVtYpsvwGy6GdM5`).
+- Deposit terverifikasi di devnet: 0,01 SOL, `totalDeposited` 0 ke 10000000 (tx `2PRbZhLURvnxx9DQzhaH7God2jLAW1gV2xfVfnBQmpViyEPvDfp1LJieUkjeNpbf3WLfLLBDbQ3hFCuf6RGzxsc5`).
+- Demo live di GitHub Pages (https://urdemonlord.github.io/soldana-guard/demo/) dan video demo 1:29 direkam, tiga skenario devnet asli.
+- Submitted ke Dev3pack Global Hackathon 2026, 29 November 2026 pukul 12:16 WIB, kategori Infrastructure / Dev Tools.
+- Batas yang tetap berlaku: durable nonce ditegakkan client-side, bukan on-chain; mock DEX cuma fixture demo; Phantom connect di browser sungguhan belum terverifikasi, video pakai dompet demo.
 
 ## Menjalankan test
 
